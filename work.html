@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Work — Luminary Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Mono:wght@300;400;500&family=Bebas+Neue&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ink: '#0a0a0a', gold: '#c9a84c', 'gold-light': '#e8c97a',
+            'gold-dim': '#8a6f2e', cream: '#f5f0e8', ash: '#1a1a1a',
+            smoke: '#2a2a2a', mist: '#666666',
+          },
+          fontFamily: {
+            display: ['Bebas Neue', 'sans-serif'],
+            serif: ['Cormorant Garamond', 'Georgia', 'serif'],
+            mono: ['DM Mono', 'monospace'],
+          },
+        }
+      }
+    }
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { background: #0a0a0a; color: #f5f0e8; }
+    ::selection { background: #c9a84c; color: #0a0a0a; }
+
+    .grain {
+      position: fixed; inset: 0; z-index: 999; pointer-events: none; opacity: 0.035;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+      background-size: 128px 128px;
+    }
+
+    .nav-link { position: relative; }
+    .nav-link::after {
+      content: ''; position: absolute; bottom: -2px; left: 0;
+      width: 0; height: 1px; background: #c9a84c;
+      transition: width 0.3s ease;
+    }
+    .nav-link:hover::after { width: 100%; }
+
+    .btn-gold {
+      position: relative; overflow: hidden;
+      background: #c9a84c; color: #0a0a0a;
+      padding: 14px 36px; font-family: 'DM Mono', monospace;
+      font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase;
+      transition: all 0.3s ease; display: inline-block;
+    }
+    .btn-gold::after {
+      content: ''; position: absolute; inset: 0;
+      background: #e8c97a; transform: scaleX(0); transform-origin: left;
+      transition: transform 0.3s ease; z-index: 0;
+    }
+    .btn-gold:hover::after { transform: scaleX(1); }
+    .btn-gold span { position: relative; z-index: 1; }
+
+    .btn-outline {
+      border: 1px solid #c9a84c; color: #c9a84c;
+      padding: 14px 36px; font-family: 'DM Mono', monospace;
+      font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase;
+      transition: all 0.3s ease; display: inline-block;
+    }
+    .btn-outline:hover { background: #c9a84c; color: #0a0a0a; }
+
+    .filter-btn {
+      font-family: 'DM Mono', monospace; font-size: 11px;
+      letter-spacing: 0.15em; text-transform: uppercase;
+      padding: 8px 20px; border: 1px solid transparent;
+      transition: all 0.25s ease; cursor: pointer;
+    }
+    .filter-btn.active { border-color: #c9a84c; color: #c9a84c; }
+    .filter-btn:not(.active) { color: #666; border-color: #2a2a2a; }
+    .filter-btn:hover { border-color: #c9a84c; color: #c9a84c; }
+
+    .project-card {
+      transition: transform 0.4s ease;
+      opacity: 0; transform: translateY(30px);
+    }
+    .project-card.visible {
+      opacity: 1; transform: translateY(0);
+      transition: opacity 0.5s ease, transform 0.5s ease;
+    }
+    .project-card.hidden-filter { display: none; }
+
+    .work-img {
+      aspect-ratio: 4/3; position: relative; overflow: hidden;
+    }
+    .work-img .img-overlay {
+      position: absolute; inset: 0;
+      background: rgba(10,10,10,0.5);
+      opacity: 0; transition: opacity 0.4s ease;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .project-card:hover .img-overlay { opacity: 1; }
+    .project-card:hover .work-img { }
+
+    .page-header-anim {
+      opacity: 0; transform: translateY(40px);
+      animation: fadeUp 0.8s 0.2s forwards;
+    }
+    @keyframes fadeUp { to { opacity: 1; transform: translateY(0); } }
+  </style>
+</head>
+<body class="font-serif antialiased">
+  <div class="grain"></div>
+
+  <!-- NAV -->
+  <nav class="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-8 py-6" style="background: linear-gradient(to bottom, rgba(10,10,10,0.95), transparent);">
+    <a href="index.html" class="font-display text-2xl tracking-widest text-cream">LUMINARY</a>
+    <div class="hidden md:flex items-center gap-10">
+      <a href="index.html" class="nav-link font-mono text-xs tracking-widest text-cream/70 hover:text-cream uppercase">Home</a>
+      <a href="work.html" class="nav-link font-mono text-xs tracking-widest text-gold uppercase">Work</a>
+      <a href="about.html" class="nav-link font-mono text-xs tracking-widest text-cream/70 hover:text-cream uppercase">About</a>
+      <a href="contact.html" class="nav-link font-mono text-xs tracking-widest text-cream/70 hover:text-cream uppercase">Contact</a>
+    </div>
+    <a href="contact.html" class="btn-gold hidden md:inline-block"><span>Get in Touch</span></a>
+    <button onclick="toggleMobile()" class="md:hidden text-cream">
+      <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+        <path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16"/>
+      </svg>
+    </button>
+  </nav>
+
+  <!-- Mobile Menu -->
+  <div id="mobileMenu" class="fixed inset-0 z-40 bg-ink flex-col items-center justify-center" style="display:none;">
+    <button onclick="toggleMobile()" class="absolute top-6 right-8 text-cream">
+      <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+        <path stroke-linecap="round" d="M6 18L18 6M6 6l12 12"/>
+      </svg>
+    </button>
+    <div class="flex flex-col items-center gap-8">
+      <a href="index.html" onclick="toggleMobile()" class="font-display text-5xl tracking-widest text-cream">HOME</a>
+      <a href="work.html" onclick="toggleMobile()" class="font-display text-5xl tracking-widest text-gold">WORK</a>
+      <a href="about.html" onclick="toggleMobile()" class="font-display text-5xl tracking-widest text-cream">ABOUT</a>
+      <a href="contact.html" onclick="toggleMobile()" class="font-display text-5xl tracking-widest text-cream">CONTACT</a>
+    </div>
+  </div>
+
+  <!-- PAGE HEADER -->
+  <section class="pt-40 pb-16 px-8">
+    <div class="max-w-7xl mx-auto">
+      <p class="font-mono text-xs tracking-[0.3em] text-gold mb-4 page-header-anim">— PORTFOLIO</p>
+      <h1 class="font-display text-[clamp(4rem,10vw,9rem)] leading-none tracking-wide page-header-anim" style="animation-delay:0.15s;">Our Work</h1>
+      <p class="font-serif text-xl text-cream/50 max-w-lg mt-6 page-header-anim" style="animation-delay:0.3s;">
+        A collection of projects where ideas became extraordinary realities.
+      </p>
+    </div>
+  </section>
+
+  <!-- FILTERS -->
+  <section class="px-8 mb-12">
+    <div class="max-w-7xl mx-auto flex flex-wrap gap-3">
+      <button class="filter-btn active" onclick="filterProjects('all', this)">All</button>
+      <button class="filter-btn" onclick="filterProjects('brand', this)">Brand Identity</button>
+      <button class="filter-btn" onclick="filterProjects('web', this)">Web Design</button>
+      <button class="filter-btn" onclick="filterProjects('ux', this)">UX/UI</button>
+      <button class="filter-btn" onclick="filterProjects('art', this)">Art Direction</button>
+    </div>
+  </section>
+
+  <!-- PROJECTS GRID -->
+  <section class="px-8 pb-32">
+    <div class="max-w-7xl mx-auto">
+      <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8" id="projectsGrid">
+
+        <!-- Project 1 -->
+        <div class="project-card" data-category="brand">
+          <div class="work-img rounded-sm" style="background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);">
+            <div class="img-overlay">
+              <div class="text-center">
+                <p class="font-mono text-xs tracking-widest text-gold mb-2">VIEW PROJECT</p>
+                <div class="w-8 h-px bg-gold mx-auto"></div>
+              </div>
+            </div>
+            <div class="absolute inset-0 flex items-center justify-center">
+              <div class="text-center">
+                <div class="font-display text-5xl text-blue-300/50 mb-1">NOVA</div>
+                <div class="font-mono text-xs text-blue-300/30 tracking-widest">FINANCIAL</div>
+              </div>
+            </div>
+          </div>
+          <div class="pt-5">
+            <div class="flex items-start justify-between">
+              <div>
+                <h3 class="font-serif text-xl mb-1">Nova Financial</h3>
+                <p class="font-mono text-xs text-mist tracking-wider">Brand Identity · 2024</p>
+              </div>
+              <span class="text-gold text-xs font-mono tracking-wider bg-smoke px-2 py-1">BRAND</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Project 2 -->
+        <div class="project-card" data-category="web">
+          <div class="work-img rounded-sm" style="background: linear-gradient(135deg, #1a0a0a 0%, #2d1515 50%, #4a1f1f 100%);">
+            <div class="img-overlay">
+              <div class="text-center">
+                <p class="font-mono text-xs tracking-widest text-gold mb-2">VIEW PROJECT</p>
+                <div class="w-8 h-px bg-gold mx-auto"></div>
+              </div>
+            </div>
+            <div class="absolute inset-0 flex items-center justify-center">
+              <div class="text-center">
+                <div class="font-display text-5xl text-red-300/50 mb-1">EMBER</div>
+                <div class="font-mono text-xs text-red-300/30 tracking-widest">SPIRITS</div>
+              </div>
+            </div>
+          </div>
+          <div class="pt-5">
+            <div class="flex items-start justify-between">
+              <div>
+                <h3 class="font-serif text-xl mb-1">Ember Spirits Co.</h3>
+                <p class="font-mono text-xs text-mist tracking-wider">Web Design · 2024</p>
+              </div>
+              <span class="text-gold text-xs font-mono tracking-wider bg-smoke px-2 py-1">WEB</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Project 3 -->
+        <div class="project-card" data-category="ux">
+          <div class="work-img rounded-sm" style="background: linear-gradient(135deg, #0a1a0a 0%, #0d2b0d 50%, #1a4a1a 100%);">
+            <div class="img-overlay">
+              <div class="text-center">
+                <p class="font-mono text-xs tracking-widest text-gold mb-2">VIEW PROJECT</p>
+                <div class="w-8 h-px bg-gold mx-auto"></div>
+              </div>
+            </div>
+            <div class="absolute inset-0 flex items-center justify-center">
+              <div class="text-center">
+                <div class="font-display text-5xl text-green-300/50 mb-1">GROVE</div>
+                <div class="font-mono text-xs text-green-300/30 tracking-widest">WELLNESS APP</div>
+              </div>
+            </div>
+          </div>
+          <div class="pt-5">
+            <div class="flex items-start justify-between">
+              <div>
+                <h3 class="font-serif text-xl mb-1">Grove Wellness App</h3>
+                <p class="font-mono text-xs text-mist tracking-wider">UX/UI Design · 2024</p>
+              </div>
+              <span class="text-gold text-xs font-mono tracking-wider bg-smoke px-2 py-1">UX</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Project 4 -->
+        <div class="project-card" data-category="art">
+          <div class="work-img rounded-sm" style="background: linear-gradient(135deg, #1a1a0a 0%, #2b2b0d 50%, #4a4a1a 100%);">
+            <div class="img-overlay">
+              <div class="text-center">
+                <p class="font-mono text-xs tracking-widest text-gold mb-2">VIEW PROJECT</p>
+                <div class="w-8 h-px bg-gold mx-auto"></div>
+              </div>
+            </div>
+            <div class="absolute inset-0 flex items-center justify-center">
+              <div class="text-center">
+                <div class="font-display text-5xl text-yellow-300/50 mb-1">AURUM</div>
+                <div class="font-mono text-xs text-yellow-300/30 tracking-widest">LUXURY GOODS</div>
+              </div>
+            </div>
+          </div>
+          <div class="pt-5">
+            <div class="flex items-start justify-between">
+              <div>
+                <h3 class="font-serif text-xl mb-1">Aurum Luxury Goods</h3>
+                <p class="font-mono text-xs text-mist tracking-wider">Art Direction · 2023</p>
+              </div>
+              <span class="text-gold text-xs font-mono tracking-wider bg-smoke px-2 py-1">ART</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Project 5 -->
+        <div class="project-card" data-category="brand web">
+          <div class="work-img rounded-sm" style="background: linear-gradient(135deg, #0a0a1a 0%, #15152d 50%, #252550 100%);">
+            <div class="img-overlay">
+              <div class="text-center">
+                <p class="font-mono text-xs tracking-widest text-gold mb-2">VIEW PROJECT</p>
+                <div class="w-8 h-px bg-gold mx-auto"></div>
+              </div>
+            </div>
+            <div class="absolute inset-0 flex items-center justify-center">
+              <div class="text-center">
+                <div class="font-display text-5xl text-purple-300/50 mb-1">VEIL</div>
+                <div class="font-mono text-xs text-purple-300/30 tracking-widest">FASHION BRAND</div>
+              </div>
+            </div>
+          </div>
+          <div class="pt-5">
+            <div class="flex items-start justify-between">
+              <div>
+                <h3 class="font-serif text-xl mb-1">Veil Fashion</h3>
+                <p class="font-mono text-xs text-mist tracking-wider">Brand + Web · 2023</p>
+              </div>
+              <span class="text-gold text-xs font-mono tracking-wider bg-smoke px-2 py-1">BRAND</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Project 6 -->
+        <div class="project-card" data-category="ux web">
+          <div class="work-img rounded-sm" style="background: linear-gradient(135deg, #1a0a1a 0%, #2b0d2b 50%, #4a1a4a 100%);">
+            <div class="img-overlay">
+              <div class="text-center">
+                <p class="font-mono text-xs tracking-widest text-gold mb-2">VIEW PROJECT</p>
+                <div class="w-8 h-px bg-gold mx-auto"></div>
+              </div>
+            </div>
+            <div class="absolute inset-0 flex items-center justify-center">
+              <div class="text-center">
+                <div class="font-display text-5xl text-pink-300/50 mb-1">PETAL</div>
+                <div class="font-mono text-xs text-pink-300/30 tracking-widest">E-COMMERCE</div>
+              </div>
+            </div>
+          </div>
+          <div class="pt-5">
+            <div class="flex items-start justify-between">
+              <div>
+                <h3 class="font-serif text-xl mb-1">Petal E-Commerce</h3>
+                <p class="font-mono text-xs text-mist tracking-wider">UX/Web Design · 2023</p>
+              </div>
+              <span class="text-gold text-xs font-mono tracking-wider bg-smoke px-2 py-1">WEB</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="py-24 px-8 bg-ash text-center">
+    <p class="font-mono text-xs tracking-[0.3em] text-gold mb-4">— START A PROJECT</p>
+    <h2 class="font-display text-[clamp(3rem,7vw,6rem)] leading-none tracking-wide mb-8">Your vision, <span class="text-gold">our craft.</span></h2>
+    <a href="contact.html" class="btn-gold"><span>Let's Work Together</span></a>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="bg-ash border-t border-smoke py-12 px-8">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
+      <a href="index.html" class="font-display text-2xl tracking-widest text-cream">LUMINARY</a>
+      <div class="flex gap-8">
+        <a href="work.html" class="font-mono text-xs tracking-widest text-gold uppercase">Work</a>
+        <a href="about.html" class="font-mono text-xs tracking-widest text-mist hover:text-gold uppercase transition-colors">About</a>
+        <a href="contact.html" class="font-mono text-xs tracking-widest text-mist hover:text-gold uppercase transition-colors">Contact</a>
+      </div>
+      <p class="font-mono text-xs text-mist">© 2025 Luminary Studio</p>
+    </div>
+  </footer>
+
+  <script>
+    function toggleMobile() {
+      const m = document.getElementById('mobileMenu');
+      m.style.display = m.style.display === 'flex' ? 'none' : 'flex';
+    }
+
+    function filterProjects(category, btn) {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+
+      document.querySelectorAll('.project-card').forEach(card => {
+        const cats = card.getAttribute('data-category');
+        if (category === 'all' || cats.includes(category)) {
+          card.classList.remove('hidden-filter');
+          setTimeout(() => card.classList.add('visible'), 50);
+        } else {
+          card.classList.remove('visible');
+          card.classList.add('hidden-filter');
+        }
+      });
+    }
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((e, i) => {
+        if (e.isIntersecting) {
+          setTimeout(() => e.target.classList.add('visible'), i * 80);
+        }
+      });
+    }, { threshold: 0.05 });
+
+    document.querySelectorAll('.project-card').forEach(el => observer.observe(el));
+  </script>
+</body>
+</html>

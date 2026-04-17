@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>About — Luminary Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Mono:wght@300;400;500&family=Bebas+Neue&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ink: '#0a0a0a', gold: '#c9a84c', 'gold-light': '#e8c97a',
+            'gold-dim': '#8a6f2e', cream: '#f5f0e8', ash: '#1a1a1a',
+            smoke: '#2a2a2a', mist: '#666666',
+          },
+          fontFamily: {
+            display: ['Bebas Neue', 'sans-serif'],
+            serif: ['Cormorant Garamond', 'Georgia', 'serif'],
+            mono: ['DM Mono', 'monospace'],
+          },
+        }
+      }
+    }
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { background: #0a0a0a; color: #f5f0e8; }
+    ::selection { background: #c9a84c; color: #0a0a0a; }
+
+    .grain {
+      position: fixed; inset: 0; z-index: 999; pointer-events: none; opacity: 0.035;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+      background-size: 128px 128px;
+    }
+
+    .nav-link { position: relative; }
+    .nav-link::after {
+      content: ''; position: absolute; bottom: -2px; left: 0;
+      width: 0; height: 1px; background: #c9a84c;
+      transition: width 0.3s ease;
+    }
+    .nav-link:hover::after { width: 100%; }
+
+    .btn-gold {
+      position: relative; overflow: hidden;
+      background: #c9a84c; color: #0a0a0a;
+      padding: 14px 36px; font-family: 'DM Mono', monospace;
+      font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase;
+      transition: all 0.3s ease; display: inline-block;
+    }
+    .btn-gold::after {
+      content: ''; position: absolute; inset: 0;
+      background: #e8c97a; transform: scaleX(0); transform-origin: left;
+      transition: transform 0.3s ease; z-index: 0;
+    }
+    .btn-gold:hover::after { transform: scaleX(1); }
+    .btn-gold span { position: relative; z-index: 1; }
+
+    .reveal {
+      opacity: 0; transform: translateY(30px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    .team-card {
+      transition: transform 0.3s ease;
+    }
+    .team-card:hover { transform: translateY(-4px); }
+    .team-card:hover .team-overlay { opacity: 1; }
+
+    .team-overlay {
+      position: absolute; inset: 0; background: rgba(201,168,76,0.1);
+      opacity: 0; transition: opacity 0.3s ease;
+    }
+
+    .value-item {
+      border-left: 1px solid #2a2a2a;
+      padding-left: 1.5rem; transition: border-color 0.3s ease;
+    }
+    .value-item:hover { border-color: #c9a84c; }
+
+    .timeline-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: #c9a84c; flex-shrink: 0; margin-top: 6px;
+    }
+
+    .page-header-anim {
+      opacity: 0; transform: translateY(40px);
+      animation: fadeUp 0.8s 0.2s forwards;
+    }
+    @keyframes fadeUp { to { opacity: 1; transform: translateY(0); } }
+
+    .skill-bar-track {
+      height: 2px; background: #2a2a2a; overflow: hidden;
+    }
+    .skill-bar-fill {
+      height: 100%; background: #c9a84c;
+      width: 0; transition: width 1.2s ease;
+    }
+  </style>
+</head>
+<body class="font-serif antialiased">
+  <div class="grain"></div>
+
+  <!-- NAV -->
+  <nav class="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-8 py-6" style="background: linear-gradient(to bottom, rgba(10,10,10,0.95), transparent);">
+    <a href="index.html" class="font-display text-2xl tracking-widest text-cream">LUMINARY</a>
+    <div class="hidden md:flex items-center gap-10">
+      <a href="index.html" class="nav-link font-mono text-xs tracking-widest text-cream/70 hover:text-cream uppercase">Home</a>
+      <a href="work.html" class="nav-link font-mono text-xs tracking-widest text-cream/70 hover:text-cream uppercase">Work</a>
+      <a href="about.html" class="nav-link font-mono text-xs tracking-widest text-gold uppercase">About</a>
+      <a href="contact.html" class="nav-link font-mono text-xs tracking-widest text-cream/70 hover:text-cream uppercase">Contact</a>
+    </div>
+    <a href="contact.html" class="btn-gold hidden md:inline-block"><span>Get in Touch</span></a>
+    <button onclick="toggleMobile()" class="md:hidden text-cream">
+      <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+        <path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16"/>
+      </svg>
+    </button>
+  </nav>
+
+  <!-- Mobile Menu -->
+  <div id="mobileMenu" class="fixed inset-0 z-40 bg-ink flex-col items-center justify-center" style="display:none;">
+    <button onclick="toggleMobile()" class="absolute top-6 right-8 text-cream">
+      <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+        <path stroke-linecap="round" d="M6 18L18 6M6 6l12 12"/>
+      </svg>
+    </button>
+    <div class="flex flex-col items-center gap-8">
+      <a href="index.html" onclick="toggleMobile()" class="font-display text-5xl tracking-widest text-cream">HOME</a>
+      <a href="work.html" onclick="toggleMobile()" class="font-display text-5xl tracking-widest text-cream">WORK</a>
+      <a href="about.html" onclick="toggleMobile()" class="font-display text-5xl tracking-widest text-gold">ABOUT</a>
+      <a href="contact.html" onclick="toggleMobile()" class="font-display text-5xl tracking-widest text-cream">CONTACT</a>
+    </div>
+  </div>
+
+  <!-- PAGE HEADER -->
+  <section class="pt-40 pb-20 px-8 relative overflow-hidden">
+    <div class="absolute top-1/2 right-0 text-cream/[0.03] font-display text-[25vw] leading-none select-none pointer-events-none -translate-y-1/2">WHO</div>
+    <div class="max-w-7xl mx-auto">
+      <p class="font-mono text-xs tracking-[0.3em] text-gold mb-4 page-header-anim">— OUR STORY</p>
+      <h1 class="font-display text-[clamp(4rem,10vw,9rem)] leading-none tracking-wide page-header-anim" style="animation-delay:0.15s;">About<br/><span class="text-gold">Luminary.</span></h1>
+    </div>
+  </section>
+
+  <!-- MISSION STATEMENT -->
+  <section class="py-16 px-8">
+    <div class="max-w-7xl mx-auto grid md:grid-cols-2 gap-16 items-center">
+      <div class="reveal">
+        <div class="relative aspect-square max-w-sm" style="background: linear-gradient(135deg, #1a1a1a 0%, #2a2a1a 100%);">
+          <div class="absolute inset-0 flex items-center justify-center">
+            <div class="text-center p-8">
+              <div class="font-display text-7xl text-gold/20 leading-none">2016</div>
+              <div class="font-mono text-xs tracking-widest text-mist mt-2">FOUNDED</div>
+            </div>
+          </div>
+          <div class="absolute top-4 left-4 w-12 h-12 border border-gold/20"></div>
+          <div class="absolute bottom-4 right-4 w-12 h-12 border border-gold/20"></div>
+        </div>
+      </div>
+      <div class="reveal" style="transition-delay:0.2s;">
+        <h2 class="font-display text-[clamp(2rem,4vw,3.5rem)] leading-none tracking-wide mb-6">We believe design<br/>is an <span class="text-gold italic font-serif text-[clamp(2.5rem,5vw,4rem)]">argument.</span></h2>
+        <p class="font-serif text-cream/60 text-lg leading-relaxed mb-6">
+          Founded in 2016 in New York, Luminary Studio was born from a single frustration: most design is forgettable. We set out to change that — to create work that earns attention, demands respect, and delivers results.
+        </p>
+        <p class="font-serif text-cream/60 text-lg leading-relaxed">
+          Today we're a team of 14 strategists, designers, and storytellers working with ambitious brands across every industry. Our process is rigorous. Our standards are uncompromising. Our results speak for themselves.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- VALUES -->
+  <section class="py-24 px-8 bg-ash">
+    <div class="max-w-7xl mx-auto">
+      <p class="font-mono text-xs tracking-[0.3em] text-gold mb-4 reveal">— WHAT WE BELIEVE</p>
+      <h2 class="font-display text-[clamp(2.5rem,5vw,4.5rem)] tracking-wide mb-16 reveal">Our Values</h2>
+
+      <div class="grid md:grid-cols-2 gap-12">
+        <div class="value-item reveal">
+          <span class="font-mono text-xs text-gold-dim block mb-3">01</span>
+          <h3 class="font-display text-2xl tracking-wide mb-3">Intention Over Impulse</h3>
+          <p class="font-serif text-cream/50 leading-relaxed">Every design decision must have a reason. We don't decorate — we communicate. Every element either earns its place or gets cut.</p>
+        </div>
+        <div class="value-item reveal" style="transition-delay:0.1s;">
+          <span class="font-mono text-xs text-gold-dim block mb-3">02</span>
+          <h3 class="font-display text-2xl tracking-wide mb-3">Craft is Non-Negotiable</h3>
+          <p class="font-serif text-cream/50 leading-relaxed">We obsess over the details others ignore — the kerning, the shadow, the motion curve. The invisible work is what makes the visible work extraordinary.</p>
+        </div>
+        <div class="value-item reveal" style="transition-delay:0.2s;">
+          <span class="font-mono text-xs text-gold-dim block mb-3">03</span>
+          <h3 class="font-display text-2xl tracking-wide mb-3">Partnership, Not Service</h3>
+          <p class="font-serif text-cream/50 leading-relaxed">We don't execute briefs. We collaborate on visions. Our clients trust us to push back, challenge, and contribute ideas they hadn't considered.</p>
+        </div>
+        <div class="value-item reveal" style="transition-delay:0.3s;">
+          <span class="font-mono text-xs text-gold-dim block mb-3">04</span>
+          <h3 class="font-display text-2xl tracking-wide mb-3">Results Are the Standard</h3>
+          <p class="font-serif text-cream/50 leading-relaxed">Beauty without effectiveness is decoration. We measure success by how our work performs — in markets, in minds, in numbers.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TEAM -->
+  <section class="py-24 px-8">
+    <div class="max-w-7xl mx-auto">
+      <p class="font-mono text-xs tracking-[0.3em] text-gold mb-4 reveal">— THE PEOPLE</p>
+      <h2 class="font-display text-[clamp(2.5rem,5vw,4.5rem)] tracking-wide mb-16 reveal">Meet the Team</h2>
+
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-8">
+
+        <!-- Member 1 -->
+        <div class="team-card reveal cursor-pointer">
+          <div class="relative aspect-square mb-5" style="background: linear-gradient(135deg, #1a1a1a 0%, #251a0a 100%);">
+            <div class="team-overlay"></div>
+            <div class="absolute inset-0 flex items-end p-4">
+              <div class="font-display text-6xl text-gold/15 leading-none">AK</div>
+            </div>
+          </div>
+          <h3 class="font-serif text-lg mb-1">Adrian Kovacs</h3>
+          <p class="font-mono text-xs text-gold tracking-wider mb-2">Founder & Creative Director</p>
+          <p class="font-serif text-cream/40 text-sm leading-relaxed">Brand strategist and visual thinker with 15+ years shaping identities for Fortune 500s.</p>
+        </div>
+
+        <!-- Member 2 -->
+        <div class="team-card reveal" style="transition-delay:0.1s; cursor:pointer;">
+          <div class="relative aspect-square mb-5" style="background: linear-gradient(135deg, #0a1a1a 0%, #0a251a 100%);">
+            <div class="team-overlay"></div>
+            <div class="absolute inset-0 flex items-end p-4">
+              <div class="font-display text-6xl text-gold/15 leading-none">ML</div>
+            </div>
+          </div>
+          <h3 class="font-serif text-lg mb-1">Maya Laurent</h3>
+          <p class="font-mono text-xs text-gold tracking-wider mb-2">Head of UX Strategy</p>
+          <p class="font-serif text-cream/40 text-sm leading-relaxed">Human-centered designer who bridges business goals with beautiful, functional experiences.</p>
+        </div>
+
+        <!-- Member 3 -->
+        <div class="team-card reveal" style="transition-delay:0.2s; cursor:pointer;">
+          <div class="relative aspect-square mb-5" style="background: linear-gradient(135deg, #1a0a1a 0%, #1a0a25 100%);">
+            <div class="team-overlay"></div>
+            <div class="absolute inset-0 flex items-end p-4">
+              <div class="font-display text-6xl text-gold/15 leading-none">JT</div>
+            </div>
+          </div>
+          <h3 class="font-serif text-lg mb-1">James Tran</h3>
+          <p class="font-mono text-xs text-gold tracking-wider mb-2">Lead Web Developer</p>
+          <p class="font-serif text-cream/40 text-sm leading-relaxed">Full-stack engineer who turns complex designs into fast, accessible, and elegant code.</p>
+        </div>
+
+        <!-- Member 4 -->
+        <div class="team-card reveal" style="transition-delay:0.3s; cursor:pointer;">
+          <div class="relative aspect-square mb-5" style="background: linear-gradient(135deg, #0a0a1a 0%, #1a0a0a 100%);">
+            <div class="team-overlay"></div>
+            <div class="absolute inset-0 flex items-end p-4">
+              <div class="font-display text-6xl text-gold/15 leading-none">SO</div>
+            </div>
+          </div>
+          <h3 class="font-serif text-lg mb-1">Sade Okafor</h3>
+          <p class="font-mono text-xs text-gold tracking-wider mb-2">Art Director</p>
+          <p class="font-serif text-cream/40 text-sm leading-relaxed">Visual storyteller with a signature eye for composition, light, and cultural nuance.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SKILLS -->
+  <section class="py-24 px-8 bg-ash">
+    <div class="max-w-7xl mx-auto grid md:grid-cols-2 gap-16 items-center">
+      <div class="reveal">
+        <p class="font-mono text-xs tracking-[0.3em] text-gold mb-4">— EXPERTISE</p>
+        <h2 class="font-display text-[clamp(2rem,4vw,3.5rem)] leading-none tracking-wide mb-8">What we're<br/>great at</h2>
+        <p class="font-serif text-cream/50 leading-relaxed">Our team combines deep specialization with broad curiosity. We hire people who are exceptional at one thing and excellent at many things.</p>
+      </div>
+      <div class="reveal space-y-8" style="transition-delay:0.2s;" id="skillsSection">
+        <div>
+          <div class="flex justify-between font-mono text-xs tracking-wider text-mist mb-3">
+            <span>Brand Strategy</span><span>95%</span>
+          </div>
+          <div class="skill-bar-track"><div class="skill-bar-fill" data-width="95"></div></div>
+        </div>
+        <div>
+          <div class="flex justify-between font-mono text-xs tracking-wider text-mist mb-3">
+            <span>Visual Identity</span><span>98%</span>
+          </div>
+          <div class="skill-bar-track"><div class="skill-bar-fill" data-width="98"></div></div>
+        </div>
+        <div>
+          <div class="flex justify-between font-mono text-xs tracking-wider text-mist mb-3">
+            <span>Web Design & Development</span><span>90%</span>
+          </div>
+          <div class="skill-bar-track"><div class="skill-bar-fill" data-width="90"></div></div>
+        </div>
+        <div>
+          <div class="flex justify-between font-mono text-xs tracking-wider text-mist mb-3">
+            <span>UX/UI Design</span><span>92%</span>
+          </div>
+          <div class="skill-bar-track"><div class="skill-bar-fill" data-width="92"></div></div>
+        </div>
+        <div>
+          <div class="flex justify-between font-mono text-xs tracking-wider text-mist mb-3">
+            <span>Motion & Animation</span><span>85%</span>
+          </div>
+          <div class="skill-bar-track"><div class="skill-bar-fill" data-width="85"></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TIMELINE -->
+  <section class="py-24 px-8">
+    <div class="max-w-3xl mx-auto">
+      <p class="font-mono text-xs tracking-[0.3em] text-gold mb-4 reveal">— MILESTONES</p>
+      <h2 class="font-display text-[clamp(2.5rem,5vw,4.5rem)] tracking-wide mb-16 reveal">Our Journey</h2>
+
+      <div class="space-y-10">
+        <div class="flex gap-6 reveal">
+          <div class="timeline-dot mt-1"></div>
+          <div>
+            <p class="font-mono text-xs text-gold tracking-widest mb-2">2016</p>
+            <h3 class="font-display text-2xl tracking-wide mb-2">Studio Founded</h3>
+            <p class="font-serif text-cream/50">Adrian Kovacs opened Luminary's first office with a team of 3 in lower Manhattan.</p>
+          </div>
+        </div>
+        <div class="flex gap-6 reveal" style="transition-delay:0.1s;">
+          <div class="timeline-dot mt-1"></div>
+          <div>
+            <p class="font-mono text-xs text-gold tracking-widest mb-2">2018</p>
+            <h3 class="font-display text-2xl tracking-wide mb-2">First Major Award</h3>
+            <p class="font-serif text-cream/50">Won the Cannes Lions Silver for brand identity work with Nova Financial Group.</p>
+          </div>
+        </div>
+        <div class="flex gap-6 reveal" style="transition-delay:0.2s;">
+          <div class="timeline-dot mt-1"></div>
+          <div>
+            <p class="font-mono text-xs text-gold tracking-widest mb-2">2020</p>
+            <h3 class="font-display text-2xl tracking-wide mb-2">International Expansion</h3>
+            <p class="font-serif text-cream/50">Opened our London office and began serving clients across Europe and the Middle East.</p>
+          </div>
+        </div>
+        <div class="flex gap-6 reveal" style="transition-delay:0.3s;">
+          <div class="timeline-dot mt-1"></div>
+          <div>
+            <p class="font-mono text-xs text-gold tracking-widest mb-2">2023</p>
+            <h3 class="font-display text-2xl tracking-wide mb-2">100+ Projects Milestone</h3>
+            <p class="font-serif text-cream/50">Celebrated our 100th completed project and a team that had grown to 14 full-time creatives.</p>
+          </div>
+        </div>
+        <div class="flex gap-6 reveal" style="transition-delay:0.4s;">
+          <div class="timeline-dot mt-1" style="background:#e8c97a;"></div>
+          <div>
+            <p class="font-mono text-xs text-gold tracking-widest mb-2">2025</p>
+            <h3 class="font-display text-2xl tracking-wide mb-2">Now — What's Next</h3>
+            <p class="font-serif text-cream/50">Building towards a future where exceptional design is accessible to every ambitious brand, everywhere.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="py-24 px-8" style="background: #c9a84c;">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-10">
+      <div>
+        <h2 class="font-display text-[clamp(3rem,7vw,6rem)] leading-none tracking-wide text-ink">Let's make<br/>history.</h2>
+        <p class="font-serif text-ink/70 mt-4 text-lg max-w-md">Your next chapter starts with a conversation. Let's talk about your vision.</p>
+      </div>
+      <a href="contact.html" class="btn-outline" style="border-color:#0a0a0a; color:#0a0a0a;" onmouseover="this.style.background='#0a0a0a';this.style.color='#c9a84c';" onmouseout="this.style.background='transparent';this.style.color='#0a0a0a';">Start a Project</a>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="bg-ash border-t border-smoke py-12 px-8">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
+      <a href="index.html" class="font-display text-2xl tracking-widest text-cream">LUMINARY</a>
+      <div class="flex gap-8">
+        <a href="work.html" class="font-mono text-xs tracking-widest text-mist hover:text-gold uppercase transition-colors">Work</a>
+        <a href="about.html" class="font-mono text-xs tracking-widest text-gold uppercase">About</a>
+        <a href="contact.html" class="font-mono text-xs tracking-widest text-mist hover:text-gold uppercase transition-colors">Contact</a>
+      </div>
+      <p class="font-mono text-xs text-mist">© 2025 Luminary Studio</p>
+    </div>
+  </footer>
+
+  <script>
+    function toggleMobile() {
+      const m = document.getElementById('mobileMenu');
+      m.style.display = m.style.display === 'flex' ? 'none' : 'flex';
+    }
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.classList.add('visible');
+          // Animate skill bars when section becomes visible
+          if (e.target.id === 'skillsSection' || e.target.closest('#skillsSection')) {
+            animateSkills();
+          }
+        }
+      });
+    }, { threshold: 0.1 });
+
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+    // Special observer for skills section
+    const skillsEl = document.getElementById('skillsSection');
+    if (skillsEl) {
+      const skillObserver = new IntersectionObserver((entries) => {
+        if (entries[0].isIntersecting) {
+          animateSkills();
+          skillObserver.disconnect();
+        }
+      }, { threshold: 0.3 });
+      skillObserver.observe(skillsEl);
+    }
+
+    function animateSkills() {
+      document.querySelectorAll('.skill-bar-fill').forEach(bar => {
+        const w = bar.getAttribute('data-width');
+        bar.style.width = w + '%';
+      });
+    }
+  </script>
+</body>
+</html>

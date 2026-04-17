@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contact — Luminary Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Mono:wght@300;400;500&family=Bebas+Neue&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ink: '#0a0a0a', gold: '#c9a84c', 'gold-light': '#e8c97a',
+            'gold-dim': '#8a6f2e', cream: '#f5f0e8', ash: '#1a1a1a',
+            smoke: '#2a2a2a', mist: '#666666',
+          },
+          fontFamily: {
+            display: ['Bebas Neue', 'sans-serif'],
+            serif: ['Cormorant Garamond', 'Georgia', 'serif'],
+            mono: ['DM Mono', 'monospace'],
+          },
+        }
+      }
+    }
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { background: #0a0a0a; color: #f5f0e8; }
+    ::selection { background: #c9a84c; color: #0a0a0a; }
+
+    .grain {
+      position: fixed; inset: 0; z-index: 999; pointer-events: none; opacity: 0.035;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+      background-size: 128px 128px;
+    }
+
+    .nav-link { position: relative; }
+    .nav-link::after {
+      content: ''; position: absolute; bottom: -2px; left: 0;
+      width: 0; height: 1px; background: #c9a84c;
+      transition: width 0.3s ease;
+    }
+    .nav-link:hover::after { width: 100%; }
+
+    .btn-gold {
+      position: relative; overflow: hidden;
+      background: #c9a84c; color: #0a0a0a;
+      padding: 14px 36px; font-family: 'DM Mono', monospace;
+      font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase;
+      transition: all 0.3s ease; display: inline-block; cursor: pointer; border: none;
+    }
+    .btn-gold::after {
+      content: ''; position: absolute; inset: 0;
+      background: #e8c97a; transform: scaleX(0); transform-origin: left;
+      transition: transform 0.3s ease; z-index: 0;
+    }
+    .btn-gold:hover::after { transform: scaleX(1); }
+    .btn-gold span { position: relative; z-index: 1; }
+
+    .reveal {
+      opacity: 0; transform: translateY(30px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    .page-header-anim {
+      opacity: 0; transform: translateY(40px);
+      animation: fadeUp 0.8s 0.2s forwards;
+    }
+    @keyframes fadeUp { to { opacity: 1; transform: translateY(0); } }
+
+    /* Form Styles */
+    .form-group { position: relative; margin-bottom: 2rem; }
+
+    .form-input {
+      width: 100%; background: transparent;
+      border: none; border-bottom: 1px solid #2a2a2a;
+      color: #f5f0e8; font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.125rem; padding: 12px 0;
+      transition: border-color 0.3s ease; outline: none;
+      caret-color: #c9a84c;
+    }
+    .form-input:focus { border-bottom-color: #c9a84c; }
+    .form-input::placeholder { color: #444; font-style: italic; }
+
+    .form-label {
+      position: absolute; top: 12px; left: 0;
+      font-family: 'DM Mono', monospace; font-size: 10px;
+      letter-spacing: 0.2em; text-transform: uppercase; color: #666;
+      pointer-events: none; transition: all 0.25s ease;
+    }
+    .form-input:focus ~ .form-label,
+    .form-input:not(:placeholder-shown) ~ .form-label {
+      top: -14px; font-size: 9px; color: #c9a84c;
+    }
+
+    .form-select {
+      width: 100%; background: transparent;
+      border: none; border-bottom: 1px solid #2a2a2a;
+      color: #f5f0e8; font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.125rem; padding: 12px 0;
+      transition: border-color 0.3s ease; outline: none;
+      cursor: pointer; appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg width='12' height='8' viewBox='0 0 12 8' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L6 6L11 1' stroke='%23666' stroke-width='1.5'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 0 center;
+    }
+    .form-select:focus { border-bottom-color: #c9a84c; }
+    .form-select option { background: #1a1a1a; color: #f5f0e8; }
+
+    textarea.form-input { resize: none; min-height: 120px; }
+
+    .contact-info-item {
+      border-bottom: 1px solid #1a1a1a; padding: 1.5rem 0;
+      transition: border-color 0.3s ease;
+    }
+    .contact-info-item:hover { border-color: #c9a84c; }
+
+    .checkbox-custom {
+      width: 16px; height: 16px; border: 1px solid #2a2a2a;
+      display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer; flex-shrink: 0; transition: border-color 0.2s ease;
+    }
+    .checkbox-custom.checked { border-color: #c9a84c; background: #c9a84c; }
+
+    /* Success screen */
+    #successScreen {
+      display: none;
+    }
+
+    .budget-pill {
+      border: 1px solid #2a2a2a; padding: 8px 20px;
+      font-family: 'DM Mono', monospace; font-size: 11px;
+      letter-spacing: 0.1em; cursor: pointer; transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+    .budget-pill:hover, .budget-pill.selected {
+      border-color: #c9a84c; color: #c9a84c;
+    }
+  </style>
+</head>
+<body class="font-serif antialiased">
+  <div class="grain"></div>
+
+  <!-- NAV -->
+  <nav class="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-8 py-6" style="background: linear-gradient(to bottom, rgba(10,10,10,0.95), transparent);">
+    <a href="index.html" class="font-display text-2xl tracking-widest text-cream">LUMINARY</a>
+    <div class="hidden md:flex items-center gap-10">
+      <a href="index.html" class="nav-link font-mono text-xs tracking-widest text-cream/70 hover:text-cream uppercase">Home</a>
+      <a href="work.html" class="nav-link font-mono text-xs tracking-widest text-cream/70 hover:text-cream uppercase">Work</a>
+      <a href="about.html" class="nav-link font-mono text-xs tracking-widest text-cream/70 hover:text-cream uppercase">About</a>
+      <a href="contact.html" class="nav-link font-mono text-xs tracking-widest text-gold uppercase">Contact</a>
+    </div>
+    <a href="contact.html" class="btn-gold hidden md:inline-block"><span>Get in Touch</span></a>
+    <button onclick="toggleMobile()" class="md:hidden text-cream">
+      <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+        <path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16"/>
+      </svg>
+    </button>
+  </nav>
+
+  <!-- Mobile Menu -->
+  <div id="mobileMenu" class="fixed inset-0 z-40 bg-ink flex-col items-center justify-center" style="display:none;">
+    <button onclick="toggleMobile()" class="absolute top-6 right-8 text-cream">
+      <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+        <path stroke-linecap="round" d="M6 18L18 6M6 6l12 12"/>
+      </svg>
+    </button>
+    <div class="flex flex-col items-center gap-8">
+      <a href="index.html" onclick="toggleMobile()" class="font-display text-5xl tracking-widest text-cream">HOME</a>
+      <a href="work.html" onclick="toggleMobile()" class="font-display text-5xl tracking-widest text-cream">WORK</a>
+      <a href="about.html" onclick="toggleMobile()" class="font-display text-5xl tracking-widest text-cream">ABOUT</a>
+      <a href="contact.html" onclick="toggleMobile()" class="font-display text-5xl tracking-widest text-gold">CONTACT</a>
+    </div>
+  </div>
+
+  <!-- PAGE HEADER -->
+  <section class="pt-40 pb-12 px-8 relative overflow-hidden">
+    <div class="absolute top-1/2 right-0 text-cream/[0.03] font-display text-[20vw] leading-none select-none pointer-events-none -translate-y-1/2">TALK</div>
+    <div class="max-w-7xl mx-auto">
+      <p class="font-mono text-xs tracking-[0.3em] text-gold mb-4 page-header-anim">— LET'S TALK</p>
+      <h1 class="font-display text-[clamp(4rem,10vw,9rem)] leading-none tracking-wide page-header-anim" style="animation-delay:0.15s;">Start<br/><span class="text-gold">Something.</span></h1>
+    </div>
+  </section>
+
+  <!-- MAIN CONTENT -->
+  <section class="py-16 px-8 pb-32">
+    <div class="max-w-7xl mx-auto grid lg:grid-cols-5 gap-16 lg:gap-24">
+
+      <!-- LEFT: INFO -->
+      <div class="lg:col-span-2 reveal">
+        <p class="font-serif text-cream/60 text-lg leading-relaxed mb-12">
+          Tell us about your project and we'll get back to you within 24 hours. We're selective about our projects — which means the ones we take, we give everything.
+        </p>
+
+        <div class="contact-info-item">
+          <p class="font-mono text-xs tracking-[0.2em] text-gold mb-2 uppercase">Email</p>
+          <a href="mailto:hello@luminarystudio.com" class="font-serif text-lg hover:text-gold transition-colors">hello@luminarystudio.com</a>
+        </div>
+        <div class="contact-info-item">
+          <p class="font-mono text-xs tracking-[0.2em] text-gold mb-2 uppercase">Phone</p>
+          <a href="tel:+12125550198" class="font-serif text-lg hover:text-gold transition-colors">+1 (212) 555-0198</a>
+        </div>
+        <div class="contact-info-item">
+          <p class="font-mono text-xs tracking-[0.2em] text-gold mb-2 uppercase">New York</p>
+          <p class="font-serif text-lg text-cream/70">48 W 21st St, Floor 10<br/>New York, NY 10010</p>
+        </div>
+        <div class="contact-info-item">
+          <p class="font-mono text-xs tracking-[0.2em] text-gold mb-2 uppercase">London</p>
+          <p class="font-serif text-lg text-cream/70">12 Shoreditch High St<br/>London, E1 6JE</p>
+        </div>
+
+        <div class="mt-12">
+          <p class="font-mono text-xs tracking-[0.2em] text-mist mb-6 uppercase">Follow Us</p>
+          <div class="flex gap-6">
+            <a href="#" class="font-mono text-xs tracking-wider text-cream/50 hover:text-gold transition-colors">Instagram</a>
+            <a href="#" class="font-mono text-xs tracking-wider text-cream/50 hover:text-gold transition-colors">LinkedIn</a>
+            <a href="#" class="font-mono text-xs tracking-wider text-cream/50 hover:text-gold transition-colors">Dribbble</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: FORM -->
+      <div class="lg:col-span-3 reveal" style="transition-delay:0.2s;">
+        
+        <!-- SUCCESS SCREEN -->
+        <div id="successScreen" class="text-center py-20">
+          <div class="text-gold text-6xl mb-6">✦</div>
+          <h2 class="font-display text-5xl tracking-wide mb-4">Message Sent!</h2>
+          <p class="font-serif text-cream/60 text-lg mb-8 max-w-sm mx-auto">Thank you for reaching out. We'll review your project and be in touch within 24 hours.</p>
+          <button onclick="resetForm()" class="btn-gold"><span>Send Another</span></button>
+        </div>
+
+        <!-- FORM -->
+        <div id="contactForm">
+          <!-- Step 1 -->
+          <div id="step1">
+            <p class="font-mono text-xs tracking-widest text-mist mb-8">STEP 1 OF 3 — ABOUT YOU</p>
+
+            <div class="grid sm:grid-cols-2 gap-x-8">
+              <div class="form-group">
+                <input type="text" id="firstName" class="form-input" placeholder=" " />
+                <label class="form-label">First Name *</label>
+              </div>
+              <div class="form-group">
+                <input type="text" id="lastName" class="form-input" placeholder=" " />
+                <label class="form-label">Last Name *</label>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <input type="email" id="email" class="form-input" placeholder=" " />
+              <label class="form-label">Email Address *</label>
+            </div>
+
+            <div class="form-group">
+              <input type="text" id="company" class="form-input" placeholder=" " />
+              <label class="form-label">Company / Brand Name</label>
+            </div>
+
+            <div class="form-group">
+              <select id="role" class="form-select">
+                <option value="" disabled selected>Your Role</option>
+                <option value="founder">Founder / CEO</option>
+                <option value="marketing">Marketing Director</option>
+                <option value="product">Product Manager</option>
+                <option value="creative">Creative Lead</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+
+            <p id="step1Error" class="font-mono text-xs text-red-400 mb-4 hidden">Please fill in all required fields.</p>
+            <button onclick="goToStep(2)" class="btn-gold"><span>Next Step →</span></button>
+          </div>
+
+          <!-- Step 2 -->
+          <div id="step2" class="hidden">
+            <p class="font-mono text-xs tracking-widest text-mist mb-8">STEP 2 OF 3 — YOUR PROJECT</p>
+
+            <div class="mb-8">
+              <p class="font-mono text-xs tracking-widest text-mist mb-4">SERVICES NEEDED</p>
+              <div class="flex flex-wrap gap-3" id="servicesGroup">
+                <button type="button" class="budget-pill" onclick="toggleService(this)">Brand Identity</button>
+                <button type="button" class="budget-pill" onclick="toggleService(this)">Web Design</button>
+                <button type="button" class="budget-pill" onclick="toggleService(this)">UX/UI Design</button>
+                <button type="button" class="budget-pill" onclick="toggleService(this)">Art Direction</button>
+                <button type="button" class="budget-pill" onclick="toggleService(this)">Motion Graphics</button>
+                <button type="button" class="budget-pill" onclick="toggleService(this)">Strategy</button>
+              </div>
+            </div>
+
+            <div class="mb-8">
+              <p class="font-mono text-xs tracking-widest text-mist mb-4">BUDGET RANGE</p>
+              <div class="flex flex-wrap gap-3" id="budgetGroup">
+                <button type="button" class="budget-pill" onclick="selectBudget(this)">$5k – $15k</button>
+                <button type="button" class="budget-pill" onclick="selectBudget(this)">$15k – $30k</button>
+                <button type="button" class="budget-pill" onclick="selectBudget(this)">$30k – $60k</button>
+                <button type="button" class="budget-pill" onclick="selectBudget(this)">$60k+</button>
+              </div>
+            </div>
+
+            <div class="mb-8">
+              <p class="font-mono text-xs tracking-widest text-mist mb-4">TIMELINE</p>
+              <div class="flex flex-wrap gap-3" id="timelineGroup">
+                <button type="button" class="budget-pill" onclick="selectTimeline(this)">ASAP</button>
+                <button type="button" class="budget-pill" onclick="selectTimeline(this)">1–3 months</button>
+                <button type="button" class="budget-pill" onclick="selectTimeline(this)">3–6 months</button>
+                <button type="button" class="budget-pill" onclick="selectTimeline(this)">6+ months</button>
+              </div>
+            </div>
+
+            <div class="flex gap-4">
+              <button onclick="goToStep(1)" class="font-mono text-xs tracking-wider text-mist hover:text-cream transition-colors mt-4 underline underline-offset-4">← Back</button>
+              <button onclick="goToStep(3)" class="btn-gold"><span>Next Step →</span></button>
+            </div>
+          </div>
+
+          <!-- Step 3 -->
+          <div id="step3" class="hidden">
+            <p class="font-mono text-xs tracking-widest text-mist mb-8">STEP 3 OF 3 — YOUR VISION</p>
+
+            <div class="form-group">
+              <textarea id="projectDesc" class="form-input" placeholder=" " style="min-height:140px;"></textarea>
+              <label class="form-label">Tell us about your project *</label>
+            </div>
+
+            <div class="form-group">
+              <input type="url" id="website" class="form-input" placeholder=" " />
+              <label class="form-label">Current Website (if any)</label>
+            </div>
+
+            <div class="form-group">
+              <textarea id="inspiration" class="form-input" placeholder=" " style="min-height:80px;"></textarea>
+              <label class="form-label">Brands or sites you admire</label>
+            </div>
+
+            <!-- How did you hear -->
+            <div class="form-group">
+              <select id="howHeard" class="form-select">
+                <option value="" disabled selected>How did you hear about us?</option>
+                <option>Referral</option>
+                <option>Google Search</option>
+                <option>Social Media</option>
+                <option>Portfolio/Dribbble</option>
+                <option>Other</option>
+              </select>
+            </div>
+
+            <!-- Agree -->
+            <div class="flex items-start gap-4 mb-10">
+              <div class="checkbox-custom mt-1" id="agreeBox" onclick="toggleAgree()"></div>
+              <p class="font-serif text-cream/50 text-sm leading-relaxed">I agree to Luminary's privacy policy and consent to being contacted about my project inquiry.</p>
+            </div>
+
+            <p id="step3Error" class="font-mono text-xs text-red-400 mb-4 hidden">Please fill in all required fields and agree to continue.</p>
+
+            <div class="flex gap-4 items-center">
+              <button onclick="goToStep(2)" class="font-mono text-xs tracking-wider text-mist hover:text-cream transition-colors mt-1 underline underline-offset-4">← Back</button>
+              <button onclick="submitForm()" class="btn-gold"><span>Send Message ✦</span></button>
+            </div>
+          </div>
+
+          <!-- Progress -->
+          <div class="mt-10 flex gap-2">
+            <div class="h-px flex-1 bg-gold transition-all" id="prog1"></div>
+            <div class="h-px flex-1 bg-smoke transition-all" id="prog2"></div>
+            <div class="h-px flex-1 bg-smoke transition-all" id="prog3"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="py-20 px-8 bg-ash">
+    <div class="max-w-3xl mx-auto">
+      <p class="font-mono text-xs tracking-[0.3em] text-gold mb-4 reveal">— COMMON QUESTIONS</p>
+      <h2 class="font-display text-[clamp(2.5rem,5vw,4.5rem)] tracking-wide mb-12 reveal">FAQ</h2>
+
+      <div id="faqList" class="divide-y divide-smoke">
+        <div class="faq-item py-6">
+          <button class="faq-trigger w-full flex items-center justify-between text-left" onclick="toggleFaq(this)">
+            <h3 class="font-display text-xl tracking-wide">What's your typical project timeline?</h3>
+            <span class="text-gold text-2xl transition-transform faq-icon">+</span>
+          </button>
+          <div class="faq-body overflow-hidden max-h-0 transition-all duration-400">
+            <p class="font-serif text-cream/50 leading-relaxed mt-4">Most brand identity projects run 8–12 weeks, web design 10–16 weeks. We don't rush craft. Every project gets a detailed timeline at the start of our engagement, with clear milestones and deliverable dates.</p>
+          </div>
+        </div>
+        <div class="faq-item py-6">
+          <button class="faq-trigger w-full flex items-center justify-between text-left" onclick="toggleFaq(this)">
+            <h3 class="font-display text-xl tracking-wide">Do you work with startups?</h3>
+            <span class="text-gold text-2xl transition-transform faq-icon">+</span>
+          </button>
+          <div class="faq-body overflow-hidden max-h-0 transition-all duration-400">
+            <p class="font-serif text-cream/50 leading-relaxed mt-4">Absolutely. Some of our most exciting work has been with early-stage companies who understand that positioning and identity are competitive advantages from day one. Budget range and ambition matter more than company age.</p>
+          </div>
+        </div>
+        <div class="faq-item py-6">
+          <button class="faq-trigger w-full flex items-center justify-between text-left" onclick="toggleFaq(this)">
+            <h3 class="font-display text-xl tracking-wide">What does your process look like?</h3>
+            <span class="text-gold text-2xl transition-transform faq-icon">+</span>
+          </button>
+          <div class="faq-body overflow-hidden max-h-0 transition-all duration-400">
+            <p class="font-serif text-cream/50 leading-relaxed mt-4">We start with a Discovery phase — research, workshops, strategy. Then move to Concept & Direction, followed by Design Development, Refinement, and Delivery. Throughout, you have a dedicated project lead and full visibility via our client portal.</p>
+          </div>
+        </div>
+        <div class="faq-item py-6">
+          <button class="faq-trigger w-full flex items-center justify-between text-left" onclick="toggleFaq(this)">
+            <h3 class="font-display text-xl tracking-wide">How many revisions are included?</h3>
+            <span class="text-gold text-2xl transition-transform faq-icon">+</span>
+          </button>
+          <div class="faq-body overflow-hidden max-h-0 transition-all duration-400">
+            <p class="font-serif text-cream/50 leading-relaxed mt-4">We include two rounds of revisions at each major milestone. In practice, because we align so thoroughly at the start, most projects need fewer revisions than clients expect. We're proactive, not reactive.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="bg-ash border-t border-smoke py-12 px-8">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
+      <a href="index.html" class="font-display text-2xl tracking-widest text-cream">LUMINARY</a>
+      <div class="flex gap-8">
+        <a href="work.html" class="font-mono text-xs tracking-widest text-mist hover:text-gold uppercase transition-colors">Work</a>
+        <a href="about.html" class="font-mono text-xs tracking-widest text-mist hover:text-gold uppercase transition-colors">About</a>
+        <a href="contact.html" class="font-mono text-xs tracking-widest text-gold uppercase">Contact</a>
+      </div>
+      <p class="font-mono text-xs text-mist">© 2025 Luminary Studio</p>
+    </div>
+  </footer>
+
+  <script>
+    function toggleMobile() {
+      const m = document.getElementById('mobileMenu');
+      m.style.display = m.style.display === 'flex' ? 'none' : 'flex';
+    }
+
+    // Reveal on scroll
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+    }, { threshold: 0.1 });
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+    // Multi-step form
+    let agreed = false;
+
+    function goToStep(step) {
+      if (step === 2) {
+        const fn = document.getElementById('firstName').value.trim();
+        const ln = document.getElementById('lastName').value.trim();
+        const em = document.getElementById('email').value.trim();
+        if (!fn || !ln || !em) {
+          document.getElementById('step1Error').classList.remove('hidden');
+          return;
+        }
+        document.getElementById('step1Error').classList.add('hidden');
+      }
+      if (step === 4) {
+        const desc = document.getElementById('projectDesc').value.trim();
+        if (!desc || !agreed) {
+          document.getElementById('step3Error').classList.remove('hidden');
+          return;
+        }
+      }
+
+      ['step1','step2','step3'].forEach((s,i) => {
+        document.getElementById(s).classList.add('hidden');
+        document.getElementById('prog'+(i+1)).classList.remove('bg-gold');
+        document.getElementById('prog'+(i+1)).classList.add('bg-smoke');
+      });
+
+      document.getElementById('step'+step).classList.remove('hidden');
+      for (let i = 1; i <= step; i++) {
+        document.getElementById('prog'+i).classList.add('bg-gold');
+        document.getElementById('prog'+i).classList.remove('bg-smoke');
+      }
+    }
+
+    function toggleService(btn) {
+      btn.classList.toggle('selected');
+    }
+
+    function selectBudget(btn) {
+      document.querySelectorAll('#budgetGroup .budget-pill').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+    }
+
+    function selectTimeline(btn) {
+      document.querySelectorAll('#timelineGroup .budget-pill').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+    }
+
+    function toggleAgree() {
+      agreed = !agreed;
+      const box = document.getElementById('agreeBox');
+      if (agreed) {
+        box.classList.add('checked');
+        box.innerHTML = '<svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L4 7L9 1" stroke="#0a0a0a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      } else {
+        box.classList.remove('checked');
+        box.innerHTML = '';
+      }
+    }
+
+    function submitForm() {
+      const desc = document.getElementById('projectDesc').value.trim();
+      if (!desc || !agreed) {
+        document.getElementById('step3Error').classList.remove('hidden');
+        return;
+      }
+      document.getElementById('step3Error').classList.add('hidden');
+      document.getElementById('contactForm').style.display = 'none';
+      document.getElementById('successScreen').style.display = 'block';
+    }
+
+    function resetForm() {
+      agreed = false;
+      document.getElementById('agreeBox').classList.remove('checked');
+      document.getElementById('agreeBox').innerHTML = '';
+      document.querySelectorAll('.form-input, .form-select').forEach(el => el.value = '');
+      document.querySelectorAll('.budget-pill').forEach(el => el.classList.remove('selected'));
+      document.getElementById('successScreen').style.display = 'none';
+      document.getElementById('contactForm').style.display = 'block';
+      goToStep(1);
+    }
+
+    // FAQ
+    function toggleFaq(trigger) {
+      const body = trigger.nextElementSibling;
+      const icon = trigger.querySelector('.faq-icon');
+      const isOpen = body.style.maxHeight && body.style.maxHeight !== '0px';
+
+      document.querySelectorAll('.faq-body').forEach(b => b.style.maxHeight = '0px');
+      document.querySelectorAll('.faq-icon').forEach(i => { i.textContent = '+'; i.style.transform = 'rotate(0deg)'; });
+
+      if (!isOpen) {
+        body.style.maxHeight = body.scrollHeight + 'px';
+        icon.textContent = '×';
+        icon.style.transform = 'rotate(45deg)';
+      }
+    }
+  </script>
+</body>
+</html>
